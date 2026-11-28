@@ -1,42 +1,50 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nina — a voice assistant that lives in your home or office</title>
-<meta name="description" content="Nina (nina-live): an open-source voice assistant that runs on your own device, with Home Assistant and rules you can read.">
+<meta name="description" content="Nina: an open-source voice assistant that runs on your own device, with plugins and rules you can read.">
 <link rel="stylesheet" href="style.css"></head>
 <body><main>
 <header><img src="nina.png" alt="Nina's portrait">
   <div><h1>Nina</h1><p class="sub">A voice assistant that lives in your home or office, on your own device.</p></div></header>
 
 <div class="card">
-<p>Nina is open-source software (<a href="https://github.com/ibnHatab/nina-live">nina-live</a>) that runs on a
-small computer you own, such as a Raspberry Pi with a microphone array and speakers. You talk to her; she
-answers in her own voice, keeps your calendar and to-do list, plays the radio, sets timers, looks things up,
-and runs the home or the office through <a href="https://www.home-assistant.io/">Home Assistant</a>.</p>
+<p>Nina is open-source software (<a href="https://github.com/nina-ai-dev/nina-live">nina-live</a>) that runs on a
+device you own: a small computer such as a Raspberry Pi with a microphone array and speakers, or an Android
+tablet or phone. You talk to her; she answers in her own voice, keeps your calendar and to-do lists, sets timers
+and alarms, plays the radio and videos, shows your photos, looks things up, and runs the home or the office.</p>
 <p>What she decides to do is governed by rules you can read (the Metis rule language), not only by a language
 model: a model understands what you say, the rules decide what happens.</p>
 </div>
-
-<h2>What she connects to</h2>
+<h2>What she can be given</h2>
+<p>Her competences come as plugins, each with rules its owner certifies. You add the ones you want, in her settings,
+one at a time:</p>
 <ul>
-  <li><b>Home Assistant</b>, on the same device: your lights, ventilation, music, calendars and lists.</li>
-  <li><b>Google Calendar and Google Tasks</b>, through Home Assistant, when the device's owner signs in with
-      their Google account: to read your agenda and to add or change the events and tasks you ask for.</li>
-  <li><b>Google's Gemini models</b>, to hear and understand what you say and to answer.</li>
+  <li><b>Home Assistant</b>, on the same device: your lights, ventilation, TV, scenes and a room's comfort.</li>
+  <li><b>Google Services</b>: your Google Calendar and Google Tasks, your photos (the albums she makes, and the
+      photos you pick for her screen) and YouTube, the services you choose. She signs in with an OAuth client in
+      your own Google Cloud project; the sign-in stays on the device.</li>
+  <li><b>WhatsApp</b>, as a linked device of your number: her own chat with you.</li>
+  <li>On a tablet or a phone, the device's own media player, alarms and apps.</li>
 </ul>
-
+<p>Plugins are listed in a marketplace, <a href="https://github.com/nina-ai-dev/nina-plugins">nina-plugins</a>; a
+developer can publish their own marketplace, and you choose whether to trust it.</p>
+<h2>The models she uses</h2>
+<p>Google's Gemini models hear and understand what you say and answer, under your own API key. Her longer tasks
+can fall back to other models through OpenRouter, when you give her a key for it.</p>
 <h2>Your data</h2>
-<p>Her memory (an event log) and Home Assistant's sign-ins stay on your device. There is no server of ours in
+<p>Her memory (an event log), her settings and her sign-ins stay on your device. There is no server of ours in
 between. Read the <a href="privacy.html">privacy policy</a>.</p>
-
 <h2>For developers</h2>
-<p>The code, the domain rules and the installation path are on GitHub:
-<a href="https://github.com/ibnHatab/nina-live">nina-live</a> (her core),
-<a href="https://github.com/ibnHatab/fsttm-live">fsttm-live</a> (her voice and turn-taking),
-<a href="https://github.com/ibnHatab/nina-ha-integration">nina-ha-integration</a> (Home Assistant and the installation),
-and <a href="architecture.html">her architecture</a>.</p>
-
+<p>The code is in the <a href="https://github.com/nina-ai-dev">nina-ai-dev</a> organization:
+<a href="https://github.com/nina-ai-dev/nina-live">nina-live</a> (her core),
+<a href="https://github.com/nina-ai-dev/fsttm-live">fsttm-live</a> (her voice and turn-taking),
+<a href="https://github.com/nina-ai-dev/nina-narratives">nina-narratives</a> (her rules and their tests),
+the plugins (<a href="https://github.com/nina-ai-dev/nina-ha-plugin">Home Assistant</a>,
+<a href="https://github.com/nina-ai-dev/nina-google-plugin">Google Services</a>),
+<a href="https://github.com/nina-ai-dev/nina-ha-integration">nina-ha-integration</a> (Nina with Home Assistant and its
+installation), and <a href="architecture.html">her architecture</a>.</p>
 <footer>
-  <p>Questions or problems: <a href="https://github.com/ibnHatab/nina-live/issues">open an issue on GitHub</a>.
+  <p>Questions or problems: <a href="https://github.com/nina-ai-dev/nina-live/issues">open an issue on GitHub</a>.
   · <a href="privacy.html">Privacy policy</a></p>
   <p class="credit">Nina's portrait: Claudia by anabology · AI-generated.</p>
 </footer>
