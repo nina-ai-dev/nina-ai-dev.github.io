@@ -116,7 +116,7 @@ the earlier, more detailed page on the event log and the dataflows: <a href="arc
 <g font-size="15">
 <text x="20" y="28" font-weight="600">deployments</text>
 <rect x="20" y="40" width="330" height="54" rx="10" fill="none" stroke="currentColor"/><text x="36" y="64">Nina with Home Assistant</text><text x="36" y="84" font-size="13" opacity=".75">Pascal, the Pi · nina-ha-integration</text>
-<rect x="385" y="40" width="330" height="54" rx="10" fill="none" stroke="currentColor"/><text x="401" y="64">the tablet and the phone</text><text x="401" y="84" font-size="13" opacity=".75">nina-pocket · Android built in</text>
+<rect x="385" y="40" width="330" height="54" rx="10" fill="none" stroke="currentColor"/><text x="401" y="64">the tablet and the phone</text><text x="401" y="84" font-size="13" opacity=".75">nina-pocket · nina-android built in</text>
 <rect x="750" y="40" width="330" height="54" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/><text x="766" y="64">the office</text><text x="766" y="84" font-size="13" opacity=".75">planned: Office Worker, Google, Communicator</text>
 
 <text x="20" y="136" font-weight="600">the persona · nina-live, fsttm-live, nina-narratives</text>
@@ -133,7 +133,7 @@ the earlier, more detailed page on the event log and the dataflows: <a href="arc
 <g font-size="14">
 <rect x="20" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor"/><text x="34" y="374">Home Assistant</text><text x="34" y="394" font-size="12" opacity=".75">nina-ha-plugin</text>
 <rect x="235" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor"/><text x="249" y="374">Google Services</text><text x="249" y="394" font-size="12" opacity=".75">nina-google-plugin</text>
-<rect x="450" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor"/><text x="464" y="374">Android</text><text x="464" y="394" font-size="12" opacity=".75">built into nina-pocket</text>
+<rect x="450" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor"/><text x="464" y="374">nina-android</text><text x="464" y="394" font-size="12" opacity=".75">built into the nina-pocket app</text>
 <rect x="665" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/><text x="679" y="374">Communicator</text><text x="679" y="394" font-size="12" opacity=".75">WhatsApp: its domain to write</text>
 <rect x="880" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/><text x="894" y="374">Office Worker · Chef</text><text x="894" y="394" font-size="12" opacity=".75">knowledge; experimental</text>
 </g></g></svg>
@@ -173,7 +173,7 @@ one per backend.</p>
 <tr><td><a href="https://github.com/nina-ai-dev/nina-google-plugin">nina-google-plugin</a></td><td>Google Services: the agenda domain, and its binding: her Google setup, the calendar and tasks, the photos and the Picker, YouTube.</td></tr>
 <tr><td><a href="https://github.com/nina-ai-dev/nina-plugins">nina-plugins</a></td><td>The official marketplace: the plugins listed and pinned at their certified commits.</td></tr>
 <tr><td><a href="https://github.com/nina-ai-dev/nina-ha-integration">nina-ha-integration</a></td><td>The "Nina with Home Assistant" deployment: its pages beside Home Assistant's dashboards, its install, its binary (<code>cmd/nina</code>).</td></tr>
-<tr><td><a href="https://github.com/ibnHatab/nina-pocket">nina-pocket</a></td><td>The Android app: Nina on a tablet or a phone, the Android plugin built in.</td></tr>
+<tr><td><a href="https://github.com/ibnHatab/nina-pocket">nina-pocket</a></td><td>The Android app: Nina on a tablet or a phone, with the nina-android plugin built in (it has no repository of its own).</td></tr>
 </table>
 <p>Metis, the rule language, its compiler and runtime, and the semantic world are their own project:
 <a href="https://github.com/metis-lang-dev">metis-lang-dev</a>. Nina uses them.</p>
@@ -193,7 +193,9 @@ they are coupled five ways:</p>
 <tr><td>MCP</td><td>Her tasks may reach Home Assistant through its MCP servers for open-ended work no rule covers.</td></tr>
 </table>
 <p>The authority order holds: what the environment shows outranks the rules' conclusions, which outrank the model's
-own belief. Replaying the log rebuilds her world and its projections. The voice's tools are fixed when its session
+own belief. Replaying the log rebuilds her world and its projections. When she is asked why something happened, she narrates the
+trace from the rules' own meanings (each rule's <code>%%</code> line). A compiled image keeps those meanings with it,
+as a binary's DWARF keeps its source lines, so a plugin shipped precompiled is narrated as one built from source. The voice's tools are fixed when its session
 opens; routing every intent through the director's two cards (the director's and the attended member's) is built as
 an option and is the next experiment to measure (claudia's reasoning map, 27 November).</p>
 </div></section>
@@ -203,7 +205,7 @@ an option and is the next experiment to measure (claudia's reasoning map, 27 Nov
 <table>
 <tr><th>Kind</th><th>Has</th><th>Example</th><th>Certified by</th></tr>
 <tr><td>Knowledge</td><td>domains, a world extension, a skill; no binding</td><td>Office Worker</td><td>its scenarios through the composition</td></tr>
-<tr><td>Endpoints</td><td>tools and their skill; no domain</td><td>Android</td><td>its tools' tests; its interface checked at install</td></tr>
+<tr><td>Endpoints</td><td>tools and their skill; no domain</td><td>nina-android</td><td>its tools' tests; its interface checked at install</td></tr>
 <tr><td>Full</td><td>both</td><td>Home Assistant, Google Services, Communicator</td><td>both</td></tr>
 </table>
 <p>A plugin's repository has the same shape: <code>plugin.yaml</code> (the manifest), <code>domains/</code> (its
@@ -263,7 +265,7 @@ cause, what a ruling was expected to fix, and whether it did once deployed.</p>
 <table>
 <tr><th>Deployment</th><th>Plugins</th><th>Runs on</th></tr>
 <tr><td>Nina with Home Assistant</td><td>Home Assistant, Google Services, WhatsApp</td><td>Pascal (the canary), the Pi: Home Assistant runs as it is, and nina-ha-integration's pages compose her face, voice and cards with its dashboards</td></tr>
-<tr><td>The tablet and the phone</td><td>Android (built in), Google Services</td><td>nina-pocket: the persona as a library in the app</td></tr>
+<tr><td>The tablet and the phone</td><td>nina-android (built in), Google Services</td><td>nina-pocket: the persona as a library in the app</td></tr>
 <tr><td>The office</td><td>Office Worker, Google Services, Communicator</td><td>planned</td></tr>
 </table>
 </div></section>
