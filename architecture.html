@@ -1,286 +1,181 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nina architecture: one persona, her plugins, her deployments</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-<style>
-/* VOICE work: an architecture document to read and decide on
-   IDEA a scientific plate: one large figure of the mechanism, labelled, then the text that explains it
-   PICTURE the layers of Nina, with the event log as the spine every arrow crosses
-   COLOUR white / night ink; carmine for the log (the source of truth), prussian for Metis
-   TYPE Literata display + text, JetBrains Mono for code
-   LAYOUT title and conclusion across the top, the plate full width beneath; sections in one column of tables */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e6e8ee);--soft:light-dark(#5a6170,#9aa3b5);--rule:light-dark(#d9dde5,#2a303b);--panel:light-dark(#f4f6f9,#161b23);--log:light-dark(#c1121f,#ff6b6b);--metis:light-dark(#0b4f8a,#6fb3f2);--logbg:light-dark(#fdecee,#2a1416);--metisbg:light-dark(#e8f1fa,#122336)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,serif;overflow-x:clip}
-.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1180px;margin:0 auto}
-h1{font-weight:600;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
-h2{font-weight:600;font-size:clamp(24px,2.6vw,30px);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
-h3{font-weight:600;font-size:19px;margin:26px 0 8px}
-p{max-width:70ch;margin:0 0 12px}
-.lede{font-size:clamp(17px,1.6vw,20px);max-width:62ch;margin-bottom:6px}
-.meta{color:var(--soft);font-size:14px;margin:0}
-.meta a{color:inherit}
-nav.scroll{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px);background:var(--bg)}
-nav a{color:var(--ink);text-decoration:none;white-space:nowrap;padding:6px 0}
-nav a:hover,nav a:focus-visible{color:var(--log);outline:none;text-decoration:underline}
-@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
-.plate{overflow-x:auto;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--panel)}
-.plate figure{margin:0 auto;max-width:1180px;padding:18px max(2vw,12px) 8px}
-.plate svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
-figcaption{font-size:14px;color:var(--soft);max-width:80ch;padding:6px 0 10px}
-svg text{font-family:Literata,Georgia,serif;fill:currentColor}
-svg .l,svg .lr,svg .lm{paint-order:stroke;stroke:var(--panel);stroke-width:4px}
-svg .box{fill:var(--bg);stroke:currentColor;stroke-width:1.2}
-svg .logbox{fill:var(--logbg);stroke:var(--log);stroke-width:2}
-svg .mbox{fill:var(--metisbg);stroke:var(--metis);stroke-width:1.6}
-svg .node{fill:var(--bg);stroke:var(--metis);stroke-width:1.2}
-svg .t{font-size:15px;font-weight:600}
-svg .s{font-size:12px;fill:var(--soft)}
-svg .l{font-size:12.5px}
-svg .lr{font-size:12.5px;fill:var(--log)}
-svg .lm{font-size:12.5px;fill:var(--metis)}
-svg .ln{stroke:currentColor;stroke-width:1.3;fill:none}
-svg .lnr{stroke:var(--log);stroke-width:1.6;fill:none}
-svg .lnm{stroke:var(--metis);stroke-width:1.6;fill:none}
-svg .ar{fill:currentColor}
-svg .arr{fill:var(--log)}
-svg .arm{fill:var(--metis)}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px 40px}
-.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 28px;margin-top:6px}
-.callouts div{border-top:2px solid var(--rule);padding-top:8px;font-size:15px}
-.callouts b{display:block;font-size:16px}
-.callouts .r{border-color:var(--log)}
-.callouts .m{border-color:var(--metis)}
-table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
-th{text-align:left;font-weight:600;border-bottom:1.5px solid var(--ink);padding:7px 10px 7px 0;vertical-align:bottom}
-td{border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;vertical-align:top}
-td:first-child{font-weight:600}
-.tbl{overflow-x:auto}
-code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
-code{overflow-wrap:anywhere;background:var(--panel);padding:1px 4px;border-radius:3px}
-pre{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);padding:14px 16px;border-radius:4px;line-height:1.5;margin:8px 0 6px}
-.codehead{display:flex;justify-content:flex-end;margin-top:8px}
-.copy{font:14px Literata,serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:4px;min-height:36px;padding:4px 12px;cursor:pointer}
-.copy:hover,.copy:focus-visible{border-color:var(--log);outline:none}
-ul,ol{padding-left:1.25em;max-width:72ch;margin:0 0 12px}
-li{margin:4px 0}
-.flow td:nth-child(2){white-space:nowrap}
-.ms{list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
-.ms li{margin:0;border-left:3px solid var(--rule);padding:2px 0 2px 14px;font-size:15px}
-.ms li:first-child{border-color:var(--log)}
-.ms b{display:block;font-size:17px;margin-bottom:2px}
-.decide{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:16px 20px}
-.decide ol{margin:0}
-.tag{font-size:13px;color:var(--log);font-weight:600}
-.tagm{font-size:13px;color:var(--metis);font-weight:600}
-a{color:var(--metis)}
-@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--soft);font-weight:400}.flow td:nth-child(2){white-space:normal}}
-@media(prefers-reduced-motion:no-preference){svg .flowdash{stroke-dasharray:5 5;animation:run 1.6s linear infinite}@keyframes run{to{stroke-dashoffset:-20}}}
-</style>
-<style>
-table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:15.5px}
-th,td{border-top:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
-th{font-weight:600;color:var(--soft);font-size:14px}
-code{font-family:"JetBrains Mono",monospace;font-size:.88em}
-section{padding:clamp(20px,3vw,40px) max(5vw,16px);border-top:1px solid var(--rule)}
-section>.wrap>p,section>.wrap>ul{max-width:76ch}
-.tag{font-size:13px;color:var(--soft);border:1px solid var(--rule);border-radius:10px;padding:1px 7px;margin-left:6px;white-space:nowrap}
-</style>
+<title>Nina — architecture</title>
+<meta name="description" content="How Nina is built: her voice, her rules, her log, her plugins, and where she runs.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="nina.png">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<div class="band"><div class="wrap">
-<h1>Nina: one persona, her plugins, her deployments</h1>
-<p class="lede">Nina is a voice assistant. A language model understands what is said, and rules the owner of the
-deployment can read decide what happens. Her competences come as plugins, and each plugin's owner certifies what it
-brings.</p>
-<p class="meta">28 November 2026 · the code is in <a href="https://github.com/nina-ai-dev">github.com/nina-ai-dev</a> ·
-the earlier, more detailed page on the event log and the dataflows: <a href="architecture-2026-11-24.html">24 November 2026</a></p>
-</div></div>
-<nav class="scroll">
-<a href="#layers">Three layers</a><a href="#repos">Repositories</a><a href="#reasoning">Two levels of reasoning</a>
-<a href="#plugins">Plugins</a><a href="#market">Marketplace</a><a href="#certify">Certification</a>
-<a href="#improve">Self-improvement</a><a href="#deploy">Deployments</a><a href="#next">Next</a>
-</nav>
 
-<div class="plate"><figure>
-<svg viewBox="0 0 1100 430" role="img" aria-label="Deployments compose the persona with plugins; the persona is one process with the event log as its spine">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
-<g font-size="15">
-<text x="20" y="28" font-weight="600">deployments</text>
-<rect x="20" y="40" width="330" height="54" rx="10" fill="none" stroke="currentColor"/><text x="36" y="64">Nina with Home Assistant</text><text x="36" y="84" font-size="13" opacity=".75">Pascal, the Pi · nina-ha-integration</text>
-<rect x="385" y="40" width="330" height="54" rx="10" fill="none" stroke="currentColor"/><text x="401" y="64">the tablet and the phone</text><text x="401" y="84" font-size="13" opacity=".75">nina-pocket · nina-android built in</text>
-<rect x="750" y="40" width="330" height="54" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/><text x="766" y="64">the office</text><text x="766" y="84" font-size="13" opacity=".75">planned: Office Worker, Google, Communicator</text>
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="mark" src="nina.png" alt="" width="26" height="26"> Nina</a>
+    <nav>
+      <a href="#layers">Layers</a>
+      <a href="#voice">Voice</a>
+      <a href="#reasoning">Reasoning</a>
+      <a href="#plugins">Plugins</a>
+      <a href="#home">The home</a>
+      <a href="#testing">Testing</a>
+      <a href="#repos">Repositories</a>
+      <a href="roadmap.html">Roadmap</a>
+    </nav>
+  </div>
+</header>
 
-<text x="20" y="136" font-weight="600">the persona · nina-live, fsttm-live, nina-narratives</text>
-<rect x="20" y="148" width="1060" height="150" rx="12" fill="none" stroke="currentColor"/>
-<rect x="40" y="166" width="230" height="62" rx="8" fill="none" stroke="currentColor"/><text x="54" y="190">her voice · Gemini Live</text><text x="54" y="210" font-size="13" opacity=".75">fsttm-live: ears, floor, mind</text>
-<rect x="40" y="234" width="230" height="50" rx="8" fill="none" stroke="currentColor"/><text x="54" y="264">her tasks · pi (Go)</text>
-<rect x="330" y="166" width="300" height="118" rx="8" fill="none" stroke="#2b5d8a" stroke-width="2"/><text x="346" y="190" fill="#2b5d8a">Metis composition</text><text x="346" y="212" font-size="13">director + 19 members, 1 s beat</text><text x="346" y="232" font-size="13">linear-logic rules: done, or refused with a reason</text><text x="346" y="252" font-size="13">the semantic world: beliefs as levels</text><text x="346" y="272" font-size="13" opacity=".75">level 2: typed, certified</text>
-<rect x="690" y="166" width="370" height="118" rx="8" fill="none" stroke="#b3263e" stroke-width="2"/><text x="706" y="190" fill="#b3263e">the event log (SQLite)</text><text x="706" y="212" font-size="13">every arrow an event; the world replays from it</text><text x="706" y="232" font-size="13">her memory: episodes, recall</text><text x="706" y="252" font-size="13">her setup, her choices, her timers</text><text x="706" y="272" font-size="13" opacity=".75">the registry and the marketplace's state beside it</text>
-<line x1="270" y1="196" x2="328" y2="196" stroke="currentColor" marker-end="url(#a)"/><text x="276" y="188" font-size="12">verbs</text>
-<line x1="328" y1="246" x2="272" y2="246" stroke="currentColor" marker-end="url(#a)"/><text x="276" y="262" font-size="12">outcomes, beliefs</text>
-<line x1="630" y1="225" x2="688" y2="225" stroke="currentColor" marker-end="url(#a)"/>
+<main id="top">
 
-<text x="20" y="338" font-weight="600">plugins · a competence each: domains, world extension, binding, setup, cards, certificate</text>
-<g font-size="14">
-<rect x="20" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor"/><text x="34" y="374">Home Assistant</text><text x="34" y="394" font-size="12" opacity=".75">nina-ha-plugin</text>
-<rect x="235" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor"/><text x="249" y="374">Google Services</text><text x="249" y="394" font-size="12" opacity=".75">nina-google-plugin</text>
-<rect x="450" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor"/><text x="464" y="374">nina-android</text><text x="464" y="394" font-size="12" opacity=".75">built into the nina-pocket app</text>
-<rect x="665" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/><text x="679" y="374">Communicator</text><text x="679" y="394" font-size="12" opacity=".75">WhatsApp: its domain to write</text>
-<rect x="880" y="350" width="200" height="56" rx="10" fill="none" stroke="currentColor" stroke-dasharray="5 4"/><text x="894" y="374">Office Worker · Chef</text><text x="894" y="394" font-size="12" opacity=".75">knowledge; experimental</text>
-</g></g></svg>
-<figcaption>A deployment composes the persona with the plugins it carries. The persona is one process, and the
-event log is its spine: her two language models (level 1) and the Metis rules over the semantic world (level 2)
-meet through it. Plugins drawn dashed are planned.</figcaption>
-</figure></div>
+<section class="hero" style="padding-bottom:24px">
+  <div class="wrap">
+    <h1>How Nina is built</h1>
+    <p class="lede">One persona, the same on every device: her voice, her rules, her log. Her competences come as plugins; a deployment is the persona, the plugins it carries and the place it serves.</p>
+  </div>
+</section>
 
-<section id="layers"><div class="wrap">
-<h2>Three layers</h2>
-<table>
-<tr><th>Layer</th><th>What it is</th><th>Where</th></tr>
-<tr><td><b>The persona</b></td><td>Who she is, the same everywhere: her voice and character, her memory (the log) and a
-world rebuilt from it, her own clock (timers, routines), her cognition (attention, what she keeps, when she
-escalates). She talks and reasons about anything and acts in no particular field.</td><td>nina-live (the runtime),
-fsttm-live (the voice), nina-narratives (her book, her domains, the SITL)</td></tr>
-<tr><td><b>A plugin</b></td><td>A competence, packaged: certified Metis domains (what actions mean, what they need and
-use up, what must stay true), the interface they ask of the world, a world extension, a skill for the model, the
-bindings that meet the interface, its setup steps and cards, and its owner's certificate.</td><td>its own repository:
-<code>nina-ha-plugin</code>, <code>nina-google-plugin</code>, …</td></tr>
-<tr><td><b>A deployment</b></td><td>The persona, the plugins chosen, their credentials and the place: a home's map, an
-office's calendars.</td><td>nina-ha-integration (Nina with Home Assistant), nina-pocket (the tablet)</td></tr>
-</table>
-<p>The domains, their interface and the world's schema are the knowledge. It transfers: the Home Assistant plugin's
-knowledge of devices, rooms and what is safe works against another hub with another binding. A binding is plumbing,
-one per backend.</p>
-</div></section>
+<section style="border-top:0; padding-top:0">
+  <div class="wrap">
+    <figure class="fig">
+      <svg viewBox="0 0 1100 440" role="img" aria-label="A deployment composes the persona with plugins; inside the persona, the voice and the tasks reach the Metis rules, and every step is an event in the log">
+        <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ar" d="M0,0L10,5L0,10z"/></marker></defs>
+        <text class="h" x="20" y="26">DEPLOYMENTS</text>
+        <rect class="box" x="20" y="38" width="520" height="54" rx="10"/><text x="36" y="62">Nina with Home Assistant</text><text class="s" x="36" y="81">a Raspberry Pi or a desktop · nina-ha-integration</text>
+        <rect class="box" x="560" y="38" width="520" height="54" rx="10"/><text x="576" y="62">The Android app</text><text class="s" x="576" y="81">a phone or a tablet · nina-pocket, nina-android built in</text>
 
-<section id="repos"><div class="wrap">
-<h2>Repositories</h2>
-<table>
-<tr><th>Repository</th><th>Holds</th></tr>
-<tr><td><a href="https://github.com/nina-ai-dev/nina-live">nina-live</a></td><td>The runtime: core, the event log, the world, her tasks (pi), her setup engine, the plugin registry (<code>plugin/</code>) and the marketplace (<code>market/</code>, <code>nina-plugin</code>).</td></tr>
-<tr><td><a href="https://github.com/nina-ai-dev/fsttm-live">fsttm-live</a></td><td>Her voice: hearing, the floor (who may speak), Gemini Live, and a text mind for the SITL.</td></tr>
-<tr><td><a href="https://github.com/nina-ai-dev/nina-narratives">nina-narratives</a></td><td>The persona's book and domains, the deployments' compositions, the SITL, and the release certificates.</td></tr>
-<tr><td><a href="https://github.com/nina-ai-dev/nina-ha-plugin">nina-ha-plugin</a></td><td>Home Assistant: the lights, ventilation, TV, scenes and a room's comfort; its cards.</td></tr>
-<tr><td><a href="https://github.com/nina-ai-dev/nina-google-plugin">nina-google-plugin</a></td><td>Google Services: the agenda domain, and its binding: her Google setup, the calendar and tasks, the photos and the Picker, YouTube.</td></tr>
-<tr><td><a href="https://github.com/nina-ai-dev/nina-plugins">nina-plugins</a></td><td>The official marketplace: the plugins listed and pinned at their certified commits.</td></tr>
-<tr><td><a href="https://github.com/nina-ai-dev/nina-ha-integration">nina-ha-integration</a></td><td>The "Nina with Home Assistant" deployment: its pages beside Home Assistant's dashboards, its install, its binary (<code>cmd/nina</code>).</td></tr>
-<tr><td><a href="https://github.com/ibnHatab/nina-pocket">nina-pocket</a></td><td>The Android app: Nina on a tablet or a phone, with the nina-android plugin built in (it has no repository of its own).</td></tr>
-</table>
-<p>Metis, the rule language, its compiler and runtime, and the semantic world are their own project:
-<a href="https://github.com/metis-lang-dev">metis-lang-dev</a>. Nina uses them.</p>
-</div></section>
+        <text class="h" x="20" y="132">THE PERSONA · nina-live, fsttm-live, nina-narratives</text>
+        <rect class="box" x="20" y="144" width="1060" height="160" rx="12"/>
+        <rect class="box" x="40" y="162" width="250" height="64" rx="8"/><text x="54" y="186">Her voice</text><text class="s" x="54" y="206">hearing, the floor, Gemini Live</text>
+        <rect class="box" x="40" y="234" width="250" height="54" rx="8"/><text x="54" y="257">Her tasks</text><text class="s" x="54" y="275">pi, an agent for longer work</text>
+        <rect class="rules" x="340" y="162" width="320" height="126" rx="8"/><text x="356" y="186">Metis rules</text><text class="s" x="356" y="208">a director and the plugins' packages</text><text class="s" x="356" y="228">done, or refused with a reason</text><text class="s" x="356" y="248">the semantic world: beliefs as levels</text><text class="s" x="356" y="268">the only way to a device</text>
+        <rect class="log" x="710" y="162" width="350" height="126" rx="8"/><text x="726" y="186">The event log (SQLite)</text><text class="s" x="726" y="208">everything heard, said, called and seen</text><text class="s" x="726" y="228">her memory: episodes, recall</text><text class="s" x="726" y="248">her world is replayed from it</text><text class="s" x="726" y="268">on the device, nowhere else</text>
+        <line class="ln" x1="290" y1="194" x2="338" y2="194" marker-end="url(#a)"/><text class="s" x="294" y="186">verbs</text>
+        <line class="ln" x1="338" y1="256" x2="292" y2="256" marker-end="url(#a)"/><text class="s" x="294" y="274">outcomes</text>
+        <line class="ln" x1="660" y1="225" x2="708" y2="225" marker-end="url(#a)"/>
 
-<section id="reasoning"><div class="wrap">
-<h2>Two levels of reasoning in one process</h2>
-<p>Two language models talk with people: her voice (Gemini Live) and her tasks (pi, a Go agent framework). One rule
-engine and one belief store decide what is true and what may happen. They share one process and one event log, and
-they are coupled five ways:</p>
-<table>
-<tr><th>Coupling</th><th>How</th></tr>
-<tr><td>Verbs down</td><td>The voice calls <code>home_&lt;pkg&gt;</code> tools, one per Metis package; the intent is typed by the package's <code>intent.yaml</code> and judged by its rules. Her tasks call the same verbs.</td></tr>
-<tr><td>Outcomes up</td><td>A rule's outcome, done or refused with its reason, is the tool's result; outcomes on later beats come back as notes.</td></tr>
-<tr><td>Beliefs up</td><td>The semantic world turns readings into beliefs, then into levels (sure, likely, unsure). Through a quantized port (a new value or a new confidence only) they reach the voice as silent context and her tasks before each request.</td></tr>
-<tr><td>Steering</td><td>A rule's line about something a running task touched is steered into that task, or followed up into one waiting on it.</td></tr>
-<tr><td>MCP</td><td>Her tasks may reach Home Assistant through its MCP servers for open-ended work no rule covers.</td></tr>
-</table>
-<p>The authority order holds: what the environment shows outranks the rules' conclusions, which outrank the model's
-own belief. Replaying the log rebuilds her world and its projections. When she is asked why something happened, she narrates the
-trace from the rules' own meanings (each rule's <code>%%</code> line). A compiled image keeps those meanings with it,
-as a binary's DWARF keeps its source lines, so a plugin shipped precompiled is narrated as one built from source. The voice's tools are fixed when its session
-opens; routing every intent through the director's two cards (the director's and the attended member's) is built as
-an option and is the next experiment to measure (claudia's reasoning map, 27 November).</p>
-</div></section>
+        <text class="h" x="20" y="344">PLUGINS · each from a marketplace, installed by the person</text>
+        <rect class="box" x="20" y="356" width="250" height="56" rx="10"/><text x="34" y="380">home-assistant</text><text class="s" x="34" y="399">the home's devices</text>
+        <rect class="box" x="290" y="356" width="250" height="56" rx="10"/><text x="304" y="380">google-services</text><text class="s" x="304" y="399">agenda, photos, YouTube</text>
+        <rect class="box" x="560" y="356" width="250" height="56" rx="10"/><text x="574" y="380">communication</text><text class="s" x="574" y="399">her chat on WhatsApp</text>
+        <rect class="box" x="830" y="356" width="250" height="56" rx="10"/><text x="844" y="380">nina-android</text><text class="s" x="844" y="399">the device's own tools</text>
+      </svg>
+    </figure>
+    <p class="cap">The persona is one process; the event log is its spine. The two language models (her voice and her tasks) and the Metis rules meet through it.</p>
+  </div>
+</section>
 
-<section id="plugins"><div class="wrap">
-<h2>Plugins: what they bring, and how they reach her</h2>
-<table>
-<tr><th>Kind</th><th>Has</th><th>Example</th><th>Certified by</th></tr>
-<tr><td>Knowledge</td><td>domains, a world extension, a skill; no binding</td><td>Office Worker</td><td>its scenarios through the composition</td></tr>
-<tr><td>Endpoints</td><td>tools and their skill; no domain</td><td>nina-android</td><td>its tools' tests; its interface checked at install</td></tr>
-<tr><td>Full</td><td>both</td><td>Home Assistant, Google Services, Communicator</td><td>both</td></tr>
-</table>
-<p>A plugin's repository has the same shape: <code>plugin.yaml</code> (the manifest), <code>domains/</code> (its
-packages, their scenarios, <code>images.golden</code>), <code>web/cards.json</code> (its pages and cards on her
-screens), <code>binding/</code> (its Go part) and its CI.</p>
-<ul>
-<li><b>Domains.</b> nina-narratives' compositions link a plugin's packages from its checkout beside them; moving the
-packages out of nina-narratives left every image hash as it was.</li>
-<li><b>The registry.</b> A plugin's Go part registers itself in its <code>init</code>, and the deployment's binary
-decides which it links. A registered part acts only where the deployment lists the plugin. Its faces: its steps in her
-guided setup, and its backends (an agenda, lists and calendars, lines for her silent context, albums and a picker,
-videos, tools). A plugin's part takes the place of the deployment's: Google's agenda over Home Assistant's, when the
-person chose it.</li>
-<li><b>Cards.</b> Her panel serves a plugin's <code>web/</code> at <code>/plugins/&lt;name&gt;/</code>, and her side
-page builds its tabs from the plugins present: a tablet with Google only shows no Light or Air tabs.</li>
-</ul>
-</div></section>
+<section id="layers">
+  <div class="wrap prose">
+    <h2>Three layers</h2>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Layer</th><th>What it is</th><th>Where</th></tr></thead>
+      <tr><td>The persona</td><td>Who she is, the same everywhere: her voice and character, her memory (the log) and the world rebuilt from it, her own clock (timers, routines), her attention (what she says now, what she keeps for later).</td><td>nina-live, fsttm-live, nina-narratives</td></tr>
+      <tr><td>A plugin</td><td>A competence, packaged: Metis packages (what its actions mean, what they need, what must stay true), the bindings that reach a backend, its setup steps, its cards for her screens.</td><td>its own repository</td></tr>
+      <tr><td>A deployment</td><td>The persona, the plugins installed, their credentials, and the place: a home's map, a person's calendars.</td><td>nina-ha-integration, nina-pocket</td></tr>
+    </table></div>
+    <p>A plugin's packages are its knowledge, and they transfer: what the Home Assistant plugin knows of rooms, devices and what is safe would hold against another hub, with another binding. A binding is plumbing, one per backend.</p>
+  </div>
+</section>
 
-<section id="market"><div class="wrap">
-<h2>The marketplace</h2>
-<p>As in Claude Code: a marketplace is a git repository whose <code>.nina-plugin/marketplace.json</code> lists plugins and
-where each comes from, pinned at a commit. Every Nina knows the official one,
-<a href="https://github.com/nina-ai-dev/nina-plugins">nina-ai-dev/nina-plugins</a>; another, a side developer's, is
-added by the person, who chooses whom to trust. A plugin installs as <code>name@marketplace</code>; its
-<code>plugin.yaml</code> must carry the listed name.</p>
-<p>It is a Go API (<code>market.Store</code>), used by her settings page through her panel (the tablet has no command
-line and no git: a GitHub repository comes as its archive), and <code>nina-plugin</code> on a Home Assistant machine.
-An installed plugin brings its manifest and its cards now; its domains reach her rules only certified in the
-composition, and a binding is compiled in.</p>
-</div></section>
+<section id="voice">
+  <div class="wrap prose">
+    <h2>Her voice</h2>
+    <p>Sound goes through a short chain before any of it leaves the device:</p>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Stage</th><th>What it does</th></tr></thead>
+      <tr><td>Echo cancelling</td><td>Her own voice and the music are taken out of what the microphone hears.</td></tr>
+      <tr><td>Voice detection</td><td>A WebRTC detector opens an utterance; a neural one (TEN VAD or Silero VAD) confirms it is a voice, so a keyboard's clicks never take the floor.</td></tr>
+      <tr><td>Her name</td><td>A local wake word (openWakeWord, her own model) and a keyword spotter hear “Nina” on the device. With the wake word on, nothing is sent to the cloud while she sleeps.</td></tr>
+      <tr><td>The floor</td><td>A finite-state turn-taking machine (FSTTM) decides who has the floor: the person, Nina, or no one. It handles interruptions, her name over the radio, and the music ducking under her voice.</td></tr>
+      <tr><td>Hearing and speaking</td><td>A Gemini transcriber hears; Gemini Live answers in her voice. A local voice can speak her text instead.</td></tr>
+    </table></div>
+    <p>How loud she speaks is one setting, the sound bubble: how far her voice and the music carry, calibrated where the person sits.</p>
+  </div>
+</section>
 
-<section id="certify"><div class="wrap">
-<h2>Certification: three levels</h2>
-<table>
-<tr><th>Level</th><th>What</th><th>When</th></tr>
-<tr><td>1 · the catalog</td><td>Every deployed image built and compared with its golden; the composition and the semantic world on 37 scenarios against a recorded baseline; no model in the loop. Each plugin's CI runs it with its own version in.</td><td>every push, on GitHub, for free</td></tr>
-<tr><td>2 · the runtime</td><td>nina-live's and each binding's Go tests, with fakes.</td><td>every push</td></tr>
-<tr><td>3 · acceptance</td><td>Real Nina in the loop: three rounds of the home, timers and live scenarios, every timers and live scenario passing every round, the metrics against the previous release's band for the same model. It writes the release's certificate.</td><td>a release, on her own machine; overnight on Gemini Flash with fallbacks</td></tr>
-</table>
-<p>v0.3.0 was certified on 28 November; the plugin build was certified against it as v0.4.0-rc1, every metric in its
-band or better. The failures on the way were real: a persona that argued instead of doing what was clearly asked, a
-repeating alarm given a made-up time, and every tool slot described with the same list of names.</p>
-</div></section>
+<section id="reasoning">
+  <div class="wrap prose">
+    <h2>Two kinds of reasoning, one process</h2>
+    <p>Two language models talk with people: her voice, and her tasks (pi, for longer work: a search, a plan, a message drafted). One rule engine and one belief store decide what is true and what may happen. They meet four ways:</p>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Coupling</th><th>How</th></tr></thead>
+      <tr><td>Verbs down</td><td>The models call one tool per Metis package; the request is typed by the package's intent and judged by its rules.</td></tr>
+      <tr><td>Outcomes up</td><td>A rule's outcome, done or refused with its reason, is the tool's answer; what happens on later beats comes back as a note.</td></tr>
+      <tr><td>Beliefs up</td><td>The semantic world turns readings into beliefs, and beliefs into levels (sure, likely, unsure). A change reaches the models as silent context.</td></tr>
+      <tr><td>Steering</td><td>A rule's line about something a running task touches is passed into that task.</td></tr>
+    </table></div>
+    <p>The order of authority holds: what the environment shows outranks the rules' conclusions, which outrank the model's own belief. Asked why something happened, she tells the trace from the rules' own meanings: each rule carries a sentence (its <code>%%</code> line), kept in the compiled image.</p>
+    <p>When the world does something no rule expected, that is a <b>surprise</b>. Surprises are kept, and the Metis loop works on them later: a candidate rule, its checks, and a person who approves it into the catalog. She improves without retraining a model.</p>
+  </div>
+</section>
 
-<section id="improve"><div class="wrap">
-<h2>Delayed self-improvement</h2>
-<p>A surprise is the runtime's sign that its model of the world failed: an event its beliefs made improbable, or a
-situation no rule covers. Surprises go to a Metis workspace, and the metis-loop works on them later, like a sleep
-cycle: a candidate rule pack, its gates, and a ruling a person approves into the catalog. The SITL produces them
-today; the deployed Nina has dropped none yet, and conversation mining (what her chats show no domain covers) is
-planned. The lesson taken from recent work on memory for self-improvement is its record: which surprises share a
-cause, what a ruling was expected to fix, and whether it did once deployed.</p>
-</div></section>
+<section id="plugins">
+  <div class="wrap prose">
+    <h2>Plugins and the marketplace</h2>
+    <p>A plugin's repository has one shape: <code>plugin.yaml</code> (the manifest), <code>domains/</code> (its Metis packages and their scenarios), <code>web/</code> (its cards for her screens), <code>binding/</code> (its Go part), and its CI.</p>
+    <ul>
+      <li><b>Kinds.</b> Endpoints (tools, no rules: nina-android); full plugins (rules and bindings: Home Assistant, Google Services, communication); knowledge (rules only).</li>
+      <li><b>The registry.</b> A plugin's Go part registers itself; it acts only where the deployment has the plugin installed. Nothing is on until the person installs it.</li>
+      <li><b>Cards.</b> Her panel serves each plugin's <code>web/</code>; her screens build their pages from the plugins present.</li>
+      <li><b>The marketplace.</b> A git repository whose <code>.nina-plugin/marketplace.json</code> lists plugins pinned at a commit. Every Nina knows the official one, <a href="https://github.com/nina-ai-dev/nina-plugins">nina-plugins</a>; the person can add another, and chooses whom to trust.</li>
+    </ul>
+  </div>
+</section>
 
-<section id="deploy"><div class="wrap">
-<h2>Deployments</h2>
-<table>
-<tr><th>Deployment</th><th>Plugins</th><th>Runs on</th></tr>
-<tr><td>Nina with Home Assistant</td><td>Home Assistant, Google Services, WhatsApp</td><td>Pascal (the canary), the Pi: Home Assistant runs as it is, and nina-ha-integration's pages compose her face, voice and cards with its dashboards</td></tr>
-<tr><td>The tablet and the phone</td><td>nina-android (built in), Google Services</td><td>nina-pocket: the persona as a library in the app</td></tr>
-<tr><td>The office</td><td>Office Worker, Google Services, Communicator</td><td>planned</td></tr>
-</table>
-</div></section>
+<section id="home">
+  <div class="wrap prose">
+    <h2>The home</h2>
+    <p>The Home Assistant plugin reads Home Assistant's registries when she starts and writes the home's map: its rooms, lights, ventilation units and TVs, each in a slot her rules name, with the words people use for them. Corrections go in an overrides file, never in the map. The token the person creates in Home Assistant decides what she can reach.</p>
+    <p><b>Anything that acts on the physical world goes through her rules</b>: a light, a fan, a TV. Messages, timers, music and screens are traced by her log.</p>
+  </div>
+</section>
 
-<section id="next"><div class="wrap">
-<h2>Next</h2>
-<ul>
-<li>Home Assistant's binding into nina-ha-plugin, as Google's moved (the registry's third step).</li>
-<li>A plugin's precompiled image linked under the director, so no catalog is compiled per deployment.</li>
-<li>The Communicator plugin's domain: who to answer, when to stay silent, what she keeps.</li>
-<li>The director's two cards for the voice, measured against today's one tool per package.</li>
-<li>An improvement memory in the workspace, and the merge step from an accepted ruling to a deployment.</li>
-</ul>
-</div></section>
+<section id="screens">
+  <div class="wrap prose">
+    <h2>Her screens</h2>
+    <p>Her panel is a small HTTP server on the device: her state, her settings, and a stream of her events. Every screen is a client of it: her own page (her face, the conversation, the pages her tools bring up), her cards on Home Assistant's dashboards, and the Android app's view. Her keys are written to files on the device; their values are never sent back to a screen.</p>
+  </div>
+</section>
 
-<div class="band"><div class="wrap"><p class="meta"><a href="index.html">Nina</a> ·
-<a href="privacy.html">privacy policy</a> · <a href="https://github.com/nina-ai-dev">nina-ai-dev on GitHub</a></p></div></div>
-</body></html>
+<section id="testing">
+  <div class="wrap prose">
+    <h2>Testing</h2>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Level</th><th>What</th><th>When</th></tr></thead>
+      <tr><td>The catalog</td><td>Every image built and compared with its golden; her rules and the semantic world run on recorded scenarios, with no model in the loop.</td><td>every push</td></tr>
+      <tr><td>The runtime</td><td>The Go tests of the persona and of each binding, with fakes.</td><td>every push</td></tr>
+      <tr><td>Acceptance</td><td>The real Nina in a test apartment: a simulated Home Assistant, a simulated person, every scenario three times, measured against the previous release.</td><td>each release</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="repos">
+  <div class="wrap prose">
+    <h2>Repositories</h2>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Repository</th><th>Holds</th></tr></thead>
+      <tr><td><a href="https://github.com/nina-ai-dev/nina-live">nina-live</a></td><td>The runtime: the core, the event log, the world, her tasks, her setup, the plugin registry and the marketplace client.</td></tr>
+      <tr><td><a href="https://github.com/nina-ai-dev/fsttm-live">fsttm-live</a></td><td>Her voice: hearing, the floor, Gemini Live, her panel.</td></tr>
+      <tr><td><a href="https://github.com/nina-ai-dev/nina-narratives">nina-narratives</a></td><td>Her story and her rules, the deployments' compositions, the test apartment.</td></tr>
+      <tr><td><a href="https://github.com/nina-ai-dev/nina-ha-plugin">nina-ha-plugin</a></td><td>Home Assistant: lights, ventilation, TV, scenes, a room's comfort; the home's discovery.</td></tr>
+      <tr><td><a href="https://github.com/nina-ai-dev/nina-google-plugin">nina-google-plugin</a></td><td>Google Services: the agenda (Calendar, Tasks), photos, YouTube.</td></tr>
+      <tr><td><a href="https://github.com/nina-ai-dev/nina-communication-plugin">nina-communication-plugin</a></td><td>Her chat on WhatsApp, as a linked device.</td></tr>
+      <tr><td><a href="https://github.com/nina-ai-dev/nina-plugins">nina-plugins</a></td><td>The official marketplace.</td></tr>
+      <tr><td><a href="https://github.com/nina-ai-dev/nina-ha-integration">nina-ha-integration</a></td><td>Nina with Home Assistant: the install, her pages beside its dashboards.</td></tr>
+      <tr><td><a href="https://github.com/ibnHatab/nina-pocket">nina-pocket</a></td><td>The Android app, with the nina-android plugin built in.</td></tr>
+    </table></div>
+    <p>Metis, the rule language with its compiler, runtime and loop, is its own project: <a href="https://metis-lang-dev.github.io">metis-lang-dev</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="index.html">Nina</a> · <a href="roadmap.html">Roadmap</a> · <a href="privacy.html">Privacy policy</a> · <a href="https://github.com/nina-ai-dev">nina-ai-dev on GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nina — roadmap</title>
+<meta name="description" content="What Nina fixes before her release, and what comes next: noticing, then anticipating.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="nina.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img class="mark" src="nina.png" alt="" width="26" height="26"> Nina</a>
+    <nav>
+      <a href="#rc1">Before the release</a>
+      <a href="#must">Must-haves</a>
+      <a href="#next">What comes next</a>
+      <a href="#not">Not for Nina</a>
+      <a href="architecture.html">Architecture</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero" style="padding-bottom:24px">
+  <div class="wrap">
+    <h1>Roadmap</h1>
+    <p class="lede">The direction: the first release <b>acts</b>, the second <b>notices</b>, the third <b>anticipates</b>. Before that, a short list of fixes from the release candidate's testing on a desktop, a tablet and a phone.</p>
+    <p class="cap">Status as of 30 November 2026. <span class="must">must</span> marks what blocks the release.</p>
+  </div>
+</section>
+
+<section id="rc1">
+  <div class="wrap prose">
+    <h2>Before the release (RC1)</h2>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>#</th><th>What goes wrong</th><th>Fix</th><th>Status</th></tr></thead>
+      <tr><td>1</td><td>Her settings (voice, wake word, sound bubble) reset on every update of the Android app.</td><td>Keep her settings in their own file, which an update leaves alone.</td><td><span class="must">must</span></td></tr>
+      <tr><td>2</td><td>Two Ninas linked to one WhatsApp number both answer your own chat.</td><td>A “this device answers” choice on the communication card.</td><td><span class="must">must</span></td></tr>
+      <tr><td>3</td><td>A reinstalled plugin's cards are missing until she restarts.</td><td>Open the plugin's files again on install, or offer the restart on the plugins card.</td><td>open</td></tr>
+      <tr><td>4</td><td>She once told the wrong time (“ten past eleven” at 11:50), although her clock was right.</td><td>Her voice says times as written in her clock line; the fix waits for a check with the real Nina.</td><td><span class="must">must</span></td></tr>
+      <tr><td>5</td><td>Home Assistant's to-do lists show as one line of text; Google's are numbered.</td><td>Send the items, as the Google plugin does.</td><td>open</td></tr>
+      <tr><td>6</td><td>A <code>.local</code> address doesn't resolve on Android, and the test only says “no such host”.</td><td>Say why, suggest the IP address, offer the addresses she found.</td><td>open</td></tr>
+      <tr><td>7</td><td>Typing a Home Assistant token on a tablet is awkward.</td><td>Explain the in-browser route on the card, or pair from another screen with a QR code.</td><td>open</td></tr>
+      <tr><td>8</td><td>The air card has no supply and extract sliders.</td><td>Add them.</td><td>open</td></tr>
+      <tr><td>9</td><td>Asked for something she wasn't given, she doesn't say so; and an automation written in Home Assistant would act later, outside her rules.</td><td>A plain refusal; and a rule gate before any automation is written.</td><td><span class="must">must</span></td></tr>
+      <tr><td>10</td><td>The repositories' READMEs still describe the first milestone.</td><td>Bring them up to date.</td><td>open</td></tr>
+      <tr><td>11</td><td>A device's popup showed a note meant for the model (“Sent to the device: not confirmed…”).</td><td>The note goes to the model apart from the text her screens show.</td><td><span class="done">done</span></td></tr>
+    </table></div>
+    <p class="cap">Also worth knowing: the Android app is 53 MB, 36 MB of it the ONNX runtime for the wake word; a trimmed build of the runtime could halve it.</p>
+  </div>
+</section>
+
+<section id="must">
+  <div class="wrap prose">
+    <h2>Must-haves found in the review</h2>
+    <p>From her own log on the desktop, and from reading the code again. Each one is either a person not being heard, or something that cannot be undone.</p>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>What</th><th>Why it matters</th><th>Fix</th></tr></thead>
+      <tr><td>Her name dropped as an echo</td><td>A guard against a “Nina” the transcriber imagines in noise drops one in which no pitch was found. Two of the last three it dropped were the person calling her.</td><td>Trust the neural voice detector's confirmation, not pitch alone.</td></tr>
+      <tr><td>Silence when she can't reach her voice</td><td>When the network or the voice model is down, her name gets no answer for as long as it takes to reconnect (25 seconds, once).</td><td>Say it locally, at once (“I can't reach my voice right now”), and say when she is back.</td></tr>
+      <tr><td>Her memory has no backup</td><td>Everything she knows is one SQLite file on the device; a Raspberry Pi's card can fail.</td><td>A nightly copy she keeps a few of, and a restore from her settings.</td></tr>
+      <tr><td>The phone, tested on a phone</td><td>The wake word and the noise filter run on arm64 phones, but their false wakes and missed calls have not been measured on one.</td><td>A day of the wake word's scores from a phone sets its threshold; the noise filter checked against typing and taps.</td></tr>
+      <tr><td>Her panel on a shared network</td><td>Her panel takes commands, settings and plugin installs from any device on the network: right for a home the owner controls, not for a shared Wi-Fi.</td><td>The owner's choice: an option that limits changes to the device itself and the owner's private network.</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap prose">
+    <h2>What comes next: noticing (RC2), then anticipating (RC3)</h2>
+    <p>Nina already notices more than she says: a presence radar, reminders that fire when you leave or come home, notes ranked urgent, important or info, and surprises when the world breaks a rule's expectation. The next releases build on those rather than start over. The first three are the mechanisms the rest rely on.</p>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>#</th><th>What</th><th>Why</th><th>Release</th></tr></thead>
+      <tr><td>1</td><td><b>Observations</b>: one shape for what plugins see (source, subject, when seen, valid until, confidence), logged and judged by her rules, never waking a model by themselves.</td><td>Turns her context lines into memory.</td><td>RC2</td></tr>
+      <tr><td>2</td><td><b>Promises and expectations</b>: what should happen (a reply, a delivery, a task done by Thursday) and its state: pending, kept, late, cancelled.</td><td>Her clock and rules make it cheap.</td><td>RC2</td></tr>
+      <tr><td>3</td><td><b>Presence-aware attention</b>: speak now, wait, or keep it for later, from who is there, the hour, the urgency and what the person is doing.</td><td>Importance and interruption are not the same thing.</td><td>RC2</td></tr>
+      <tr><td>4</td><td><b>Discretion in her chats</b>: answer, remember, ask or stay silent, chat by chat.</td><td>Builds on promises.</td><td>RC2</td></tr>
+      <tr><td>5</td><td><b>The phone as senses</b>: arriving and leaving, on the charger at night, Do Not Disturb, “share to Nina”; each with its own permission.</td><td>The Android plugin has hands today, not senses.</td><td>RC2</td></tr>
+      <tr><td>6</td><td><b>MQTT and webhook input</b>: any system can send her an observation.</td><td>No binding per gadget.</td><td>RC2</td></tr>
+      <tr><td>7</td><td><b>Today</b>: her day in plain words, what she noticed, did and expects.</td><td>A view of her log, once 1 and 2 exist.</td><td>RC2</td></tr>
+      <tr><td>8</td><td><b>Her reading list</b>: sources she follows, raised in conversation, never as interruptions.</td><td>Her interests are wider than the flat.</td><td>RC3</td></tr>
+      <tr><td>9</td><td><b>The house beyond the house</b>: weather warnings, a second place, a trip.</td><td>Beside the forecast she already reads.</td><td>RC3</td></tr>
+      <tr><td>10</td><td><b>Opportunities</b>: the umbrella for tomorrow's walk, food to use before it expires; each expires and competes for her attention.</td><td>The step from noticing to anticipating.</td><td>RC3</td></tr>
+    </table></div>
+    <p class="cap">How a proposal was chosen: her story already tells it; it suits her character; her rules decide and a model is woken only when it matters; local and free first; and it multiplies, a mechanism every later plugin uses.</p>
+  </div>
+</section>
+
+<section id="not">
+  <div class="wrap prose">
+    <h2>Not now, or not for Nina</h2>
+    <div class="tbl"><table class="stack">
+      <thead><tr><th>Proposal</th><th>Decision</th><th>Why</th></tr></thead>
+      <tr><td>Browser automation</td><td>Not for Nina</td><td>That is an agent operating apps; she is a person in the home.</td></tr>
+      <tr><td>Shopping, purchases, finance</td><td>Not for Nina</td><td>Payments need a gate she shouldn't hold. Lists and reminders stay.</td></tr>
+      <tr><td>Email</td><td>Later, after discretion in her chats</td><td>Mail needs the same discretion and more security.</td></tr>
+      <tr><td>Camera understanding</td><td>Later</td><td>Heavy and privacy-sensitive; presence first.</td></tr>
+      <tr><td>Ambient sound classification</td><td>Later, after attention</td><td>Useful (a knock, an alarm) once she knows what to do with it.</td></tr>
+      <tr><td>The phone's notifications</td><td>Only with an allowlist, after the phone's senses</td><td>By default they include banking codes and private chats.</td></tr>
+      <tr><td>A plugin per gadget</td><td>Through MQTT and webhooks instead</td><td>No new binding for each.</td></tr>
+      <tr><td>Entertainment plugins</td><td>One at a time, later</td><td>Each with her reading list's interests, not as a catalogue.</td></tr>
+      <tr><td>Pets, garden, maintenance, security</td><td>Only if a household asks</td><td>Home Assistant and promises cover “the filter is due”.</td></tr>
+    </table></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="index.html">Nina</a> · <a href="architecture.html">Architecture</a> · <a href="privacy.html">Privacy policy</a> · <a href="https://github.com/nina-ai-dev">nina-ai-dev on GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

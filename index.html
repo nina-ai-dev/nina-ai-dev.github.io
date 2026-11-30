@@ -20,96 +20,7 @@
   This page is the app's home page for Google's OAuth verification: it says what the app does and links the
   privacy policy (privacy.html).
 -->
-<style>
-:root {
-  --bg: #fbfaf7; --bg2: #f1efe9; --fg: #1d1c1a; --fg2: #5a5750; --line: #ddd9cf;
-  --accent: #b5471f; --accent2: #2d6a4f; --card: #ffffff; --code: #f3f1ea; --ok: #2d6a4f; --todo: #a86b00;
-  --max: 1040px; --gutter: 16px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #15161a; --bg2: #1d1f25; --fg: #e8e6e0; --fg2: #a8a59c; --line: #2f323a;
-    --accent: #f08a5d; --accent2: #7fc8a9; --card: #1b1d23; --code: #111218; --ok: #7fc8a9; --todo: #f0b429;
-  }
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; overflow-x: hidden; }
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
-code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.86em; }
-:not(pre) > code { overflow-wrap: anywhere; background: var(--code); padding: 1px 5px; border-radius: 5px; }
-h1, h2, h3 { line-height: 1.2; margin: 0 0 .4em; letter-spacing: -0.01em; }
-h2 { font-size: 1.7rem; margin-top: 0; }
-h3 { font-size: 1.15rem; }
-p { margin: 0 0 1em; }
-.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
-section { padding: 56px 0; border-top: 1px solid var(--line); }
-.muted { color: var(--fg2); }
-.cap { color: var(--fg2); font-size: .92rem; margin-top: .6em; }
-header { position: sticky; top: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); z-index: 5; }
-header .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 56px; flex-wrap: wrap; gap: 4px 12px; padding-block: 8px; }
-header .brand { font-weight: 700; font-size: 1.2rem; color: var(--fg); letter-spacing: -.02em; display: inline-flex; align-items: center; gap: 8px; }
-header .mark { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
-header nav { display: flex; gap: 18px; flex-wrap: wrap; justify-content: flex-end; }
-header nav a { color: var(--fg2); font-size: .95rem; }
-@media (max-width: 600px) { header nav { gap: 12px; } header nav a { font-size: .85rem; } }
-.hero { padding: 56px 0 40px; border-top: 0; }
-.hero-grid { display: grid; grid-template-columns: 1fr 240px; gap: 32px 48px; align-items: start; }
-.hero-grid .hero-text { grid-column: 1; grid-row: 1; }
-.hero-grid .avatar { grid-column: 2; grid-row: 1; margin: 8px 0 0; text-align: center; }
-.avatar img { width: 200px; height: 200px; border-radius: 50%; display: block; margin: 0 auto 14px; box-shadow: 0 2px 12px rgba(0,0,0,.18); object-fit: cover; }
-.avatar figcaption { text-align: left; font-size: .85rem; color: var(--fg2); }
-@media (max-width: 820px) {
-  .hero-grid { grid-template-columns: 1fr; gap: 20px; }
-  .hero-grid .avatar { grid-column: 1; grid-row: 1; margin: 0; }
-  .hero-grid .hero-text { grid-row: 2; }
-  .avatar img { width: 120px; height: 120px; }
-  .avatar figcaption { text-align: center; }
-}
-.hero h1 { font-size: clamp(2rem, 5.6vw, 3.3rem); max-width: 18ch; }
-.hero .lede { font-size: 1.15rem; max-width: 62ch; color: var(--fg2); }
-.btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
-.btn { display: inline-block; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--accent); color: var(--accent); font-weight: 600; }
-.btn.primary { background: var(--accent); color: #fff; }
-.btn:hover { text-decoration: none; filter: brightness(1.08); }
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.cards.four { grid-template-columns: repeat(2, 1fr); }
-@media (max-width: 820px) { .cards, .cards.four { grid-template-columns: 1fr; } }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.card .layer { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent2); font-weight: 700; }
-.card p { margin: 0; }
-.card .repos { font-size: .92rem; margin-top: auto; padding-top: 6px; }
-/* the clips: each beside what it shows (stacked on a phone) */
-.examples { display: grid; gap: 40px; margin-top: 22px; }
-.ex { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px 28px; align-items: start; }
-.ex.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); }
-.ex.flip .media { order: 2; }
-@media (max-width: 820px) { .ex, .ex.flip { grid-template-columns: minmax(0, 1fr); } .ex.flip .media { order: 0; } }
-.ex video, .ex img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #111218; }
-.ex .txt { display: grid; gap: 10px; min-width: 0; }
-.ex h3 { margin: 0; }
-.ex ol, .ex ul { margin: 0; padding-left: 1.2em; }
-.ex li { margin: 2px 0; }
-.say { font-style: italic; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-@media (max-width: 600px) { .pair { grid-template-columns: 1fr; } }
-.shot { margin: 0; min-width: 0; }
-.shot img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #111218; }
-.note { border-left: 3px solid var(--accent2); padding: 2px 0 2px 12px; font-size: .95rem; }
-/* repositories and releases */
-.rows { display: grid; gap: 12px; }
-.row { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; align-items: center; }
-.row > * { min-width: 0; }
-@media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
-.row p { margin: 2px 0 0; color: var(--fg2); font-size: .95rem; }
-.status { font-size: .85rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg2); white-space: nowrap; }
-.status.ok { color: var(--ok); border-color: var(--ok); }
-.status.todo { color: var(--todo); border-color: var(--todo); }
-footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--fg2); font-size: .92rem; }
-@media (prefers-reduced-motion: reduce) { video[autoplay] { display: none; } .ex .poster { display: block !important; } }
-.ex .poster { display: none; }
-</style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 
@@ -122,6 +33,7 @@ footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--f
       <a href="#plugins">Plugins</a>
       <a href="#how">How she works</a>
       <a href="#releases">Releases</a>
+      <a href="roadmap.html">Roadmap</a>
       <a href="privacy.html">Privacy</a>
       <a href="https://github.com/nina-ai-dev">GitHub</a>
     </nav>
@@ -134,7 +46,7 @@ footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--f
   <div class="wrap hero-grid">
     <figure class="avatar">
       <img src="nina.png" alt="Nina's portrait" width="256" height="256">
-      <figcaption>Nina's portrait: Claudia by anabology, AI-generated. Her screens change her look with her mood and the hour.</figcaption>
+      <figcaption>Nina's portrait: Claudia by anabology, AI-generated.</figcaption>
     </figure>
     <div class="hero-text">
       <h1>A voice assistant that lives in your home, on your own device.</h1>
@@ -162,8 +74,8 @@ footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--f
         <div class="txt">
           <h3>Her dashboard</h3>
           <ol>
-            <li><span class="say">“Nina, turn on the light in the living room.”</span> The room has two. She switches the ceiling light and asks whether the floor lamp is wanted too.</li>
-            <li><span class="say">“The floor lamp.”</span> The light page comes up with the glow she chose for the hour.</li>
+            <li><span class="say">“Nina, turn on the light in the living room.”</span> The room has two; she switches the ceiling light.</li>
+            <li><span class="say">“The floor lamp.”</span> The lamp is switched as well, and her light page comes up.</li>
             <li><span class="say">“And air the bedroom for an hour.”</span> The recuperator starts, and a timer to stop it counts down on her screen.</li>
           </ol>
           <p class="cap">She says “asked” until a device reports back: a command sent is not a fact.</p>
@@ -209,14 +121,21 @@ footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--f
 <section id="home">
   <div class="wrap">
     <h2>Nina and Home Assistant</h2>
-    <p style="max-width:72ch">Home Assistant is how Nina reaches the devices of a home. She reads its registries at every start and discovers the home herself: rooms, lights, ventilation units, TVs, and the names you call them by. You give her a Home Assistant token; <b>the token decides what she may reach</b>. Every physical action goes through her rules, so a light or a fan never changes without a rule saying it may, and her log saying it did.</p>
+    <p style="max-width:72ch">Home Assistant is how Nina reaches the devices of a home. She reads its registries at every start and discovers the home herself: rooms, lights, ventilation units, TVs, and the names you call them by. You give her a Home Assistant token; <b>the token decides what she may reach</b>. Lights, ventilation and TVs change only through her rules, and her log says when they did.</p>
     <div class="pair">
       <figure class="shot"><img src="assets/ha-discovered.jpg" alt="What Nina controls: the rooms, lights, ventilation and TVs she discovered" loading="lazy">
         <figcaption class="cap">What she discovered in the test apartment: eight rooms, 13 lights, 2 ventilation units, 2 TVs; switches she sees but has no rules for yet are listed, not controlled.</figcaption></figure>
       <figure class="shot"><img src="assets/what-she-did.jpg" alt="What Nina did at home: each switch she made and what came of it" loading="lazy">
-        <figcaption class="cap">“What Nina did at home”: each action, its rule, and whether the device confirmed it.</figcaption></figure>
+        <figcaption class="cap">“What Nina did at home”: each thing she switched or set, in her own words.</figcaption></figure>
     </div>
-    <p class="cap">On a Raspberry Pi, Home Assistant runs beside her on the same device, and her cards also live on its dashboards (<a href="https://github.com/nina-ai-dev/nina-ha-integration">nina-ha-integration</a>). On a phone or tablet she runs without it.</p>
+    <div class="ex" style="margin-top:28px">
+      <div class="media"><img src="assets/ha-dashboard.jpg" alt="Nina's cards on a Home Assistant dashboard: her face, what she did, her surprises, a bedroom's light and air" loading="lazy"></div>
+      <div class="txt">
+        <h3>Her cards in Home Assistant</h3>
+        <p>On a Raspberry Pi or a desktop, Home Assistant runs beside her, and her cards live on its dashboards too: her face and the conversation, what she did, what surprised her, and a room's light and air (<a href="https://github.com/nina-ai-dev/nina-ha-integration">nina-ha-integration</a>).</p>
+        <p class="cap">On a phone or a tablet she runs without Home Assistant.</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -263,7 +182,7 @@ footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--f
 <section id="releases">
   <div class="wrap">
     <h2>Releases</h2>
-    <p style="max-width:72ch">A release is certified, not just built: a recorded test apartment, a simulated person, and every scenario run three times against the previous release's band. A release may not get worse on any measure.</p>
+    <p style="max-width:72ch">A release is certified, not just built: a recorded test apartment, a simulated person, and every scenario run three times against the previous release's band. Each measure must stay within the previous release's band, or improve.</p>
     <div class="rows">
       <div class="row">
         <div><b>v0.4.0-rc1</b> — the plugin build: her rules split into plugins, the plugin registry, Google Services as a plugin.
@@ -279,6 +198,14 @@ footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--f
   </div>
 </section>
 
+<section id="roadmap">
+  <div class="wrap">
+    <h2>What comes next</h2>
+    <p style="max-width:72ch">Before the release, a short list of fixes from testing on a desktop, a tablet and a phone. Then the direction: this release <b>acts</b>, the next <b>notices</b> (observations, promises, attention that knows when to speak), the one after <b>anticipates</b>.</p>
+    <div class="btns"><a class="btn" href="roadmap.html">The roadmap</a></div>
+  </div>
+</section>
+
 <section id="data">
   <div class="wrap">
     <h2>Your data</h2>
@@ -290,7 +217,7 @@ footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--f
 
 <footer>
   <div class="wrap">
-    <p>Questions or problems: <a href="https://github.com/nina-ai-dev/nina-live/issues">open an issue on GitHub</a> · <a href="privacy.html">Privacy policy</a> · <a href="architecture.html">Architecture</a> · <a href="https://metis-lang-dev.github.io">Metis</a></p>
+    <p>Questions or problems: <a href="https://github.com/nina-ai-dev/nina-live/issues">open an issue on GitHub</a> · <a href="privacy.html">Privacy policy</a> · <a href="architecture.html">Architecture</a> · <a href="roadmap.html">Roadmap</a> · <a href="https://metis-lang-dev.github.io">Metis</a></p>
     <p>Nina's portrait: Claudia by anabology · AI-generated.</p>
   </div>
 </footer>
