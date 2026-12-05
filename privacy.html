@@ -3,7 +3,7 @@
 <title>Nina — privacy policy</title><link rel="stylesheet" href="style.css"></head>
 <body><main>
 <header><img src="nina.png" alt="Nina's portrait">
-  <div><h1>Privacy policy</h1><p class="sub">Nina · effective 28 November 2026</p></div></header>
+  <div><h1>Privacy policy</h1><p class="sub">Nina · effective 5 December 2026</p></div></header>
 
 <p>Nina is open-source software that runs on a device owned by the person or organisation that installs it
 (its <b>operator</b>): a home or an office, or an Android tablet or phone. This policy describes what the software
@@ -18,8 +18,17 @@ does with your data, including data from your Google account when the operator c
 </ul>
 
 <h2>Google user data</h2>
-<p>When the operator connects Google in Nina's settings, she signs in with an OAuth client made in the operator's own
-Google Cloud project, and only for the services the operator chooses. She can then access:</p>
+<p>When the operator connects Google in Nina's settings, she signs in, and only for the services the operator chooses.
+On a desktop she may use an OAuth client made in the operator's own Google Cloud project. In the Nina Pocket app she
+uses Nina's own OAuth client (the Google Cloud project <i>nina-ai-labs-sign-in</i>), which only identifies the app to
+Google: no user data passes through that project, and the requests are counted against the operator's own projects.</p>
+<p><b>Google Cloud (the app's setup).</b> In Nina Pocket the setup asks for the Google Cloud permission
+(<code>cloud-platform</code>) once, to prepare the operator's own account so nobody has to copy keys by hand: it creates
+two Google Cloud projects in that account (one for her voice, one for her tasks), enables the Gemini API and the APIs
+of the chosen services in them, and creates one API key in each, restricted to the Gemini API. The keys are stored on
+the device only. She uses this permission for nothing else: she does not read, change or delete the account's other
+projects or resources. The projects and keys stay the operator's, who can delete them in the Google Cloud console.</p>
+<p>With the services chosen, she can then access:</p>
 <ul>
   <li><b>Google Calendar</b> (its events): the events of the signed-in account, to tell you your agenda and to
       create the events you ask for;</li>
@@ -40,7 +49,8 @@ Policy</a>, including the Limited Use requirements.</b></p>
 <h2>Speech and the AI models</h2>
 <p>To understand what you say and to answer, the device sends your speech, and the text and context needed
 for a reply, to Google's Gemini API under the operator's own API key; web searches go to a search service on
-the device or to Gemini with Google Search. When the operator gives her an OpenRouter key, her longer tasks may
+the device or to Gemini with Google Search. In Nina Pocket, her voice and her tasks use the keys of the two projects
+the setup made in the operator's account. When the operator gives her an OpenRouter key, her longer tasks may
 fall back to other models through OpenRouter, which then receives the text of that task. Those services handle
 the data under their own terms. Nina listens for her name on the device itself, and sends sound only while she is
 awake.</p>
